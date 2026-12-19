@@ -1,104 +1,104 @@
-// Salon, eğitmen ve ders türlerini ortak bir liste yapısıyla gösterir.
-import { useCallback, useState } from 'react';
+// Salon, eğitmen ve ders türlerinin listeleme, ekleme, düzenleme ve silme ekranı.
+// Üç kayıt türü aynı akışı izlediği için farklar catalogs nesnesinde toplanır.
+import { useState } from 'react';
 import { money } from '../api.js';
-import { getLessonTypes, getRooms } from '../services/catalog.service.js';
-import { getTrainerFee, getTrainers, updateTrainerFee } from '../services/trainer.service.js';
+import { createLessonType, createRoom, deleteLessonType, deleteRoom, getLessonTypes, getRooms, updateLessonType, updateRoom } from '../services/catalog.service.js';
+import { createTrainer, deleteTrainer, getTrainers, updateTrainer } from '../services/trainer.service.js';
 import useResource from '../hooks/useResource.js';
-import { PageHeading, Resource } from '../components/Feedback.jsx';
-import EditForm, { amountField } from '../components/EditForm.jsx';
+import { Notice, PageHeading, Resource } from '../components/Feedback.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import EditForm, { amountField, nameField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
 
-// Sayfa türüne göre başlık ve listeyi alan servis seçilir.
 const catalogs = {
   rooms: {
-    title: 'Salonlar',
-    load: getRooms,
-    description: 'Stüdyonuzdaki ders alanları.',
-    icon: 'rooms',
+    title: 'Salonlar', one: 'salon', icon: 'rooms', description: 'Derslerin yapıldığı ringler ve antrenman alanları.',
+    load: getRooms, create: createRoom, update: updateRoom, remove: deleteRoom,
+    fields: [nameField('Salon adı')], empty: { name: '' },
+    warning: 'Salona bağlı oturum varsa silinmez; önce oturumları başka salona taşımanız istenir.',
   },
   trainers: {
-    title: 'Eğitmenler',
-    load: getTrainers,
-    description: 'Eğitmen kadrosu ve saatlik ücret bilgileri.',
-    icon: 'trainers',
+    title: 'Eğitmenler', one: 'eğitmen', icon: 'trainers', description: 'Eğitmen kadrosu ve saatlik ücretleri.',
+    load: getTrainers, create: createTrainer, update: updateTrainer, remove: deleteTrainer,
+    fields: [nameField('Eğitmen adı'), amountField('hourlyFee', 'Saatlik ücret (₺)')], empty: { name: '', hourlyFee: '' },
+    warning: 'Eğitmene bağlı oturum varsa silinmez; önce oturumlara başka eğitmen atamanız istenir.',
   },
   lessons: {
-    title: 'Ders Türleri',
-    load: getLessonTypes,
-    description: 'Program ve üye kayıtlarında kullanılan dersler.',
-    icon: 'lessons',
+    title: 'Ders Türleri', one: 'ders türü', icon: 'lessons', description: 'Programda ve üye kayıtlarında kullanılan dersler.',
+    load: getLessonTypes, create: createLessonType, update: updateLessonType, remove: deleteLessonType,
+    fields: [nameField('Ders türü adı')], empty: { name: '' },
+    warning: 'Oturumu veya kayıtlı üyesi olan ders türü silinmez.',
   },
 };
-function TrainerFee({ trainer }) {
-  const loadFee = useCallback((options) => getTrainerFee(trainer.id, options), [trainer.id]);
-  const fee = useResource(loadFee);
-  const [notice, setNotice] = useState('');
-  return (
-    <section className="panel form-panel">
-      <h2>{trainer.name} · Eğitmen ücreti</h2>
-      <p className="muted">Saatlik çalışma ücreti. Üye aidatından bağımsızdır.</p>
-      {notice && (
-        <p className="success" role="status">
-          {notice}
-        </p>
-      )}
-      <Resource resource={fee}>
-        {(data) => (
-          <>
-            <p className="amount-display">
-              {money(data.hourlyFee)} <small>/ saat</small>
-            </p>
-            <EditForm
-              initial={{ hourlyFee: data.hourlyFee }}
-              fields={[amountField('hourlyFee', 'Saatlik ücret (₺)')]}
-              onSave={async (values) => {
-                await updateTrainerFee(trainer.id, values.hourlyFee);
-                setNotice('Eğitmenin saatlik ücreti güncellendi.');
-                fee.reload();
-              }}
-            />
-          </>
-        )}
-      </Resource>
-    </section>
-  );
-}
+
 export default function CatalogPage({ kind }) {
   const config = catalogs[kind];
   const items = useResource(config.load);
-  const [selected, setSelected] = useState(null);
+  const [editing, setEditing] = useState(null); // null: kapalı, {}: yeni kayıt, {id,...}: düzenleme
+  const [deleting, setDeleting] = useState(null);
+  const [notice, setNotice] = useState('');
+
+  function edit(item) {
+    setEditing(item);
+    setNotice('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <>
       <PageHeading title={config.title} description={config.description}>
-        <button className="button secondary" onClick={items.reload}>
-          <Icon name="refresh" size={17} />
-          Yenile
-        </button>
+        <button className="button primary" onClick={() => edit({})}><Icon name="plus" size={18} />Yeni {config.one}</button>
       </PageHeading>
-      <Resource resource={items}>
+      <Notice>{notice}</Notice>
+      {editing && (
+        <section className="panel form-panel">
+          <h2>{editing.id ? `${editing.name} kaydını düzenle` : `Yeni ${config.one}`}</h2>
+          <EditForm
+            key={editing.id || 'new'}
+            initial={editing.id ? editing : config.empty}
+            fields={config.fields}
+            label={editing.id ? 'Güncelle' : 'Ekle'}
+            onCancel={() => setEditing(null)}
+            onSave={async (values) => {
+              const saved = await (editing.id ? config.update(editing.id, values) : config.create(values));
+              setEditing(null);
+              setNotice(`${saved.name} kaydedildi.`);
+              items.reload();
+            }}
+          />
+        </section>
+      )}
+      <Resource resource={items} empty={`“Yeni ${config.one}” düğmesiyle ilk kaydı ekleyin.`}>
         {(data) => (
           <div className="catalog-grid">
             {data.map((item) => (
               <article key={item.id} className="catalog-card">
-                <span className="catalog-icon">
-                  <Icon name={config.icon} size={25} />
-                </span>
+                <span className="catalog-icon"><Icon name={config.icon} size={22} /></span>
                 <h2>{item.name}</h2>
-                {kind === 'trainers' && (
-                  <button
-                    className="button secondary"
-                    onClick={() => setSelected(item)}
-                    aria-pressed={selected?.id === item.id}
-                  >
-                    {selected?.id === item.id ? 'Ücret bilgisi açık' : 'Saatlik ücreti yönet'}
-                  </button>
-                )}
+                {kind === 'trainers' && <p className="muted">{money(item.hourlyFee)} / saat</p>}
+                <div className="row-actions">
+                  <button className="text-button" aria-label={`${item.name} kaydını düzenle`} onClick={() => edit(item)}>Düzenle</button>
+                  <button className="text-button danger-text" aria-label={`${item.name} kaydını sil`} onClick={() => { setDeleting(item); setNotice(''); }}>Sil</button>
+                </div>
               </article>
             ))}
           </div>
         )}
       </Resource>
-      {kind === 'trainers' && selected && <TrainerFee key={selected.id} trainer={selected} />}
+      {deleting && (
+        <ConfirmDialog
+          title={`${deleting.name} silinsin mi?`}
+          onClose={() => setDeleting(null)}
+          onConfirm={async () => {
+            await config.remove(deleting.id);
+            if (editing?.id === deleting.id) setEditing(null);
+            setNotice(`${deleting.name} silindi.`);
+            items.reload();
+          }}
+        >
+          <p>{config.warning}</p>
+        </ConfirmDialog>
+      )}
     </>
   );
 }
