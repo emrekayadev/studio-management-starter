@@ -22,6 +22,15 @@ export function updateMember(memberId, name) {
   });
 }
 
+// Üye adı değil numarası gönderilir; aynı adlı başka üye etkilenmez.
+export function deleteMember(memberId) {
+  return request(`/api/members/deleteMember/${memberId}`, { method: 'DELETE' });
+}
+
+export function getMemberSessions(memberId, options) {
+  return request(`/api/members/getMemberSessions/${memberId}`, options);
+}
+
 export function getMemberLessons(memberId, options) {
   return request(`/api/members/getMemberLessons/${memberId}`, options);
 }
