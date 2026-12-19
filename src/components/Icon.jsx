@@ -15,6 +15,12 @@ const paths = {
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   close: 'm6 6 12 12 M6 18 18 6',
   plus: 'M12 5v14 M5 12h14',
+  ring: 'M6 4v17 M18 4v17 M2 9h20 M2 13h20 M2 17h20',
+  report: 'M4 21V10 M10 21V4 M16 21v-8 M22 21H2',
+  left: 'm15 6-6 6 6 6',
+  right: 'm9 6 6 6-6 6',
+  download: 'M12 4v11 m-5-5 5 5 5-5 M4 20h16',
+  print: 'M7 8V3h10v5 M7 17H4V8h16v9h-3 M7 14h10v7H7z',
 };
 export default function Icon({ name, size = 20 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.home} /></svg>;
