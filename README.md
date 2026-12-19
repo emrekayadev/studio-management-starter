@@ -1,6 +1,10 @@
-# Şampiyon Boks Salonu — Studio Management UI
+# Torun Akademi — Studio Management UI
 
-Bir boks salonunun üyelerini, ders programını, oturum kayıtlarını, aidatlarını ve gelir raporunu yöneten React paneli. BPR215 İnternet Programcılığı I ve Yazılım Mimarisi dersleri için **Emre Kaya** tarafından hazırlandı.
+Torun Akademi, büyüklerimize telefon kullanmayı öğreten bir kurs: WhatsApp, görüntülü arama, e-Devlet ve internette güvenlik. Bu React paneli kursun üyelerini, ders programını, oturum kayıtlarını, aidatlarını ve gelir raporunu yönetir.
+
+**Projeye özgü kural:** Temel Telefon dersini almayan üye e-Devlet gibi ileri derslere kaydedilemez.
+
+Yönergedeki “salon” bu projede **sınıf** olarak geçer; API adresleri (`/api/rooms/…`) başlangıç projesindeki gibi kaldı. BPR215 İnternet Programcılığı I ve Yazılım Mimarisi dersleri için **Emre Kaya** tarafından hazırlandı.
 
 Panel veriyi yalnızca kendi [Studio Management API](https://github.com/emrekayadev/studio-management-api) projemden alır; Supabase'e doğrudan bağlanmaz.
 
@@ -28,7 +32,7 @@ API başka bir adresteyse `.env.example` dosyasını `.env.local` adıyla kopyal
 | `#registrations/5` | 5 numaralı üyenin ders türleri ve oturum kayıtları | üye no |
 | `#dues`, `#dues/5` | Aidat takibi, 5 numaralı üyenin aidatı | üye no |
 | `#reports` | Haftalık ve aylık rapor | |
-| `#rooms`, `#trainers`, `#lessons` | Salonlar, Eğitmenler, Ders Türleri | |
+| `#rooms`, `#trainers`, `#lessons` | Sınıflar, Eğitmenler, Ders Türleri | |
 
 Parametre `src/App.jsx` içinde adresten okunur ve sayfaya prop olarak verilir.
 
@@ -48,13 +52,15 @@ Parametre `src/App.jsx` içinde adresten okunur ve sayfaya prop olarak verilir.
 **Başlangıç projesinden** ([goncakoprulu/studio-management-starter](https://github.com/goncakoprulu/studio-management-starter), `a98ad0d`): sayfa iskeleti ve `#` ile gezinme, `DashboardLayout`, `useResource`, `request`, üye ve oturum ekleme/düzenleme ekranları, üye ders türü ve dönem aidatı formları.
 
 **Değiştirdiklerim**
-- Arayüz boks salonuna uyarlandı: `src/styles.css` baştan yazıldı, telefonda tablolar karta dönüşüyor.
+- Arayüz Torun Akademi için yeniden tasarlandı: `src/styles.css` baştan yazıldı, telefonda tablolar karta dönüşüyor.
 - `EditForm`: her alanın altında neden geçersiz olduğu yazıyor; geçersiz form API'ye gönderilmiyor.
-- Salonlar, Eğitmenler ve Ders Türleri yalnızca listeydi; ekleme, düzenleme ve silme eklendi.
+- Sınıflar, Eğitmenler ve Ders Türleri yalnızca listeydi; ekleme, düzenleme ve silme eklendi.
 - `request`: 204 yanıtı ve 409 nedeni destekleniyor.
 
 **Eklediklerim**
-- Üye, oturum, salon, eğitmen, ders türü ve aidat silme; ortak `ConfirmDialog`.
+- Ders ön koşulu: ders türünde seçilir, katılımcı ekranında açıklanır, uymayan kayıtta API'nin nedeni gösterilir.
+- Büyük yazı düğmesi: bütün paneli büyütür ve tercihi hatırlar (`TextSizeButton`).
+- Üye, oturum, sınıf, eğitmen, ders türü ve aidat silme; ortak `ConfirmDialog`.
 - Oturum katılımcıları sayfası: üye kaydetme, yanlış kaydı kaldırma, kontenjan ve bekleme listesi.
 - Haftalık oturum takvimi.
 - Aidat takip ekranı: ekleme, ödendi/bekliyor, filtre, silme.

@@ -13,5 +13,5 @@ export function Notice({ children }) {
   return children ? <p className="success" role="status">{children}</p> : null;
 }
 export function PageHeading({ title, description, children }) {
-  return <div className="page-heading"><div><p className="eyebrow">SALON YÖNETİMİ</p><h1>{title}</h1><p className="muted">{description}</p></div><div className="heading-actions">{children}</div></div>;
+  return <div className="page-heading"><div><p className="eyebrow">AKADEMİ YÖNETİMİ</p><h1>{title}</h1><p className="muted">{description}</p></div><div className="heading-actions">{children}</div></div>;
 }

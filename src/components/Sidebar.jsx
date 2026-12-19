@@ -6,8 +6,8 @@ const groups = [
     ['home', 'Genel Bakış', 'home'], ['sessions', 'Ders Programı', 'calendar'],
     ['members', 'Üyeler', 'members'], ['registrations', 'Ders Kayıtları', 'check'], ['dues', 'Aidatlar', 'dues'], ['reports', 'Raporlar', 'report'],
   ] },
-  { label: 'Salon ayarları', links: [
-    ['rooms', 'Salonlar', 'rooms'], ['trainers', 'Eğitmenler', 'trainers'], ['lessons', 'Ders Türleri', 'lessons'],
+  { label: 'Akademi ayarları', links: [
+    ['rooms', 'Sınıflar', 'rooms'], ['trainers', 'Eğitmenler', 'trainers'], ['lessons', 'Ders Türleri', 'lessons'],
   ] },
 ];
 
@@ -16,8 +16,8 @@ export const navigation = groups.flatMap((group) => group.links);
 export default function Sidebar({ page, onNavigate, open }) {
   return <aside id="main-navigation" className={`sidebar ${open ? 'is-open' : ''}`}>
     <a className="brand" href="#home" onClick={onNavigate}>
-      <span className="brand-mark"><Icon name="ring" size={25} /></span>
-      <span>Şampiyon<span className="brand-caption">BOKS SALONU</span></span>
+      <span className="brand-mark"><Icon name="chat" size={25} /></span>
+      <span>Torun<span className="brand-caption">Akademi</span></span>
     </a>
     <nav aria-label="Ana menü">
       {groups.map(({ label, links }) => <div className="nav-group" key={label}>
@@ -27,6 +27,6 @@ export default function Sidebar({ page, onNavigate, open }) {
         </a>)}
       </div>)}
     </nav>
-    <div className="sidebar-bottom"><Icon name="ring" size={19} /><span>Salon yönetim paneli</span></div>
+    <div className="sidebar-bottom"><Icon name="chat" size={19} /><span>Akademi yönetim paneli</span></div>
   </aside>;
 }

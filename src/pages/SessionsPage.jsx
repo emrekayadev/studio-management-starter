@@ -57,7 +57,7 @@ function SessionForm({ session, rooms, onSaved, onCancel }) {
                   },
                   {
                     name: 'roomId',
-                    label: 'Salon',
+                    label: 'Sınıf',
                     type: 'select',
                     required: true,
                     options: rooms,
@@ -129,7 +129,7 @@ export default function SessionsPage({ startCreating = false }) {
         <button className="button primary" onClick={() => openForm({})}><Icon name="plus" size={18} />Yeni oturum</button>
       </PageHeading>
       <Notice>{notice}</Notice>
-      <Resource resource={rooms} empty="Oturum oluşturmak için önce Salonlar ekranından salon ekleyin.">
+      <Resource resource={rooms} empty="Oturum oluşturmak için önce Sınıflar ekranından sınıf ekleyin.">
         {(roomOptions) => (
           <>
             {editing && (editing.id
@@ -154,9 +154,9 @@ export default function SessionsPage({ startCreating = false }) {
                 </label>
               )}
               <label className="field">
-                <span>Salon</span>
+                <span>Sınıf</span>
                 <select value={roomId} onChange={(event) => setRoomId(event.target.value)}>
-                  <option value="">Tüm salonlar</option>
+                  <option value="">Tüm sınıflar</option>
                   {roomOptions.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}
                 </select>
               </label>

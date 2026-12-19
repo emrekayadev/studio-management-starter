@@ -42,7 +42,7 @@ export default function App() {
   }, []);
   const [page, parameter] = route.split('/');
   useEffect(() => {
-    document.title = `${navigation.find(([id]) => id === page)?.[1] || 'Sayfa bulunamadı'} · Şampiyon Boks Salonu`;
+    document.title = `${navigation.find(([id]) => id === page)?.[1] || 'Sayfa bulunamadı'} · Torun Akademi`;
   }, [page]);
   return <DashboardLayout page={page}>{renderPage(page, parameter)}</DashboardLayout>;
 }

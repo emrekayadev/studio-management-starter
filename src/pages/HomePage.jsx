@@ -21,18 +21,25 @@ export default function HomePage() {
   return (
     <>
       <section className="hero" aria-labelledby="home-title">
+        <div>
         <p className="eyebrow">{dateLabel(today)}</p>
         <h1 id="home-title">Genel Bakış</h1>
-        <p>Bugünün antrenmanları, üyeler ve aidatlar tek ekranda.</p>
+        <p>Büyüklerimiz telefonu burada öğreniyor. Bugünün dersleri, üyeler ve aidatlar tek ekranda.</p>
         <div className="heading-actions">
           <a className="button primary" href="#sessions/new"><Icon name="plus" size={18} />Yeni oturum</a>
           <a className="button secondary" href="#members/new"><Icon name="member-add" size={18} />Yeni üye</a>
+        </div>
+        </div>
+        <div className="bubbles" aria-hidden="true">
+          <p>Yavrum, görüntülü nasıl arıyordum?</p>
+          <p>Kamera resmine bas nine.</p>
+          <p>Aa, seni gördüm!</p>
         </div>
       </section>
       <Resource resource={summary}>
         {(data) => (
           <div className="stats-grid">
-            <StatCard label="Salon" value={data.rooms} icon="rooms" href="#rooms" />
+            <StatCard label="Sınıf" value={data.rooms} icon="rooms" href="#rooms" />
             <StatCard label="Üye" value={data.members} icon="members" href="#members" />
             <StatCard label="Eğitmen" value={data.trainers} icon="trainers" href="#trainers" />
           </div>
