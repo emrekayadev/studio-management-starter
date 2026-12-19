@@ -22,6 +22,12 @@ Gereken: Node.js 22.12 veya üzeri.
 
 API başka bir adresteyse `.env.example` dosyasını `.env.local` adıyla kopyalayıp `VITE_API_URL` değerini değiştirin. Testler: `npm test`, üretim derlemesi: `npm run build`.
 
+## Canlı yayın
+
+Arayüz `gh-pages` dalından GitHub Pages'te yayınlanır: https://emrekayadev.github.io/studio-management-starter/
+
+Yeni sürüm için `VITE_API_URL=https://torun-akademi-emrekaya-api.onrender.com npm run build` çalıştırılır ve `dist` içeriği `gh-pages` dalına gönderilir.
+
 ## Sayfalar ve adres parametreleri
 
 | Adres | Sayfa | Parametre |
