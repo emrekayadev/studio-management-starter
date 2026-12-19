@@ -20,7 +20,7 @@ function reasonFor(input) {
 }
 
 function Field({ field, value, error, onChange }) {
-  const { name, label, type = 'text', options = [], help, ...rest } = field;
+  const { name, label, type = 'text', options = [], help, emptyLabel = 'Seçiniz', ...rest } = field;
   if (type === 'checks') {
     return (
       <fieldset className="checks">
@@ -54,7 +54,7 @@ function Field({ field, value, error, onChange }) {
       <span>{label}</span>
       {type === 'select' ? (
         <select {...common}>
-          <option value="">Seçiniz</option>
+          <option value="">{emptyLabel}</option>
           {options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
         </select>
       ) : <input type={type} {...common} />}

@@ -1,4 +1,4 @@
-// Salon, eğitmen ve ders türlerinin listeleme, ekleme, düzenleme ve silme ekranı.
+// Sınıf, eğitmen ve ders türlerinin listeleme, ekleme, düzenleme ve silme ekranı.
 // Üç kayıt türü aynı akışı izlediği için farklar catalogs nesnesinde toplanır.
 import { useState } from 'react';
 import { money } from '../api.js';
@@ -12,10 +12,10 @@ import Icon from '../components/Icon.jsx';
 
 const catalogs = {
   rooms: {
-    title: 'Salonlar', one: 'salon', icon: 'rooms', description: 'Derslerin yapıldığı ringler ve antrenman alanları.',
+    title: 'Sınıflar', one: 'sınıf', icon: 'rooms', description: 'Derslerin yapıldığı sınıflar.',
     load: getRooms, create: createRoom, update: updateRoom, remove: deleteRoom,
-    fields: [nameField('Salon adı')], empty: { name: '' },
-    warning: 'Salona bağlı oturum varsa silinmez; önce oturumları başka salona taşımanız istenir.',
+    fields: [nameField('Sınıf adı')], empty: { name: '' },
+    warning: 'Sınıfa bağlı oturum varsa silinmez; önce oturumları başka sınıfa taşımanız istenir.',
   },
   trainers: {
     title: 'Eğitmenler', one: 'eğitmen', icon: 'trainers', description: 'Eğitmen kadrosu ve saatlik ücretleri.',
@@ -24,10 +24,10 @@ const catalogs = {
     warning: 'Eğitmene bağlı oturum varsa silinmez; önce oturumlara başka eğitmen atamanız istenir.',
   },
   lessons: {
-    title: 'Ders Türleri', one: 'ders türü', icon: 'lessons', description: 'Programda ve üye kayıtlarında kullanılan dersler.',
+    title: 'Ders Türleri', one: 'ders türü', icon: 'lessons', description: 'Verilen dersler ve önce alınması gereken temel dersler.',
     load: getLessonTypes, create: createLessonType, update: updateLessonType, remove: deleteLessonType,
-    fields: [nameField('Ders türü adı')], empty: { name: '' },
-    warning: 'Oturumu veya kayıtlı üyesi olan ders türü silinmez.',
+    fields: [nameField('Ders türü adı')], empty: { name: '', prerequisiteId: '' },
+    warning: 'Oturumu, kayıtlı üyesi veya ona bağlı ileri dersi olan ders türü silinmez.',
   },
 };
 
@@ -37,6 +37,14 @@ export default function CatalogPage({ kind }) {
   const [editing, setEditing] = useState(null); // null: kapalı, {}: yeni kayıt, {id,...}: düzenleme
   const [deleting, setDeleting] = useState(null);
   const [notice, setNotice] = useState('');
+
+  // Ön koşul listesi kayıtlı derslerden gelir; ders kendisinin ön koşulu olarak sunulmaz.
+  const fields = kind === 'lessons'
+    ? [...config.fields, {
+      name: 'prerequisiteId', label: 'Önce alınması gereken ders', type: 'select', emptyLabel: 'Yok, herkes katılabilir',
+      options: (items.data || []).filter((item) => item.id !== editing?.id),
+    }]
+    : config.fields;
 
   function edit(item) {
     setEditing(item);
@@ -55,8 +63,8 @@ export default function CatalogPage({ kind }) {
           <h2>{editing.id ? `${editing.name} kaydını düzenle` : `Yeni ${config.one}`}</h2>
           <EditForm
             key={editing.id || 'new'}
-            initial={editing.id ? editing : config.empty}
-            fields={config.fields}
+            initial={editing.id ? { ...editing, prerequisiteId: editing.prerequisiteId ?? '' } : config.empty}
+            fields={fields}
             label={editing.id ? 'Güncelle' : 'Ekle'}
             onCancel={() => setEditing(null)}
             onSave={async (values) => {
@@ -76,6 +84,7 @@ export default function CatalogPage({ kind }) {
                 <span className="catalog-icon"><Icon name={config.icon} size={22} /></span>
                 <h2>{item.name}</h2>
                 {kind === 'trainers' && <p className="muted">{money(item.hourlyFee)} / saat</p>}
+                {kind === 'lessons' && <p className="muted">{item.prerequisite ? `Önce: ${item.prerequisite}` : 'Herkes katılabilir'}</p>}
                 <div className="row-actions">
                   <button className="text-button" aria-label={`${item.name} kaydını düzenle`} onClick={() => edit(item)}>Düzenle</button>
                   <button className="text-button danger-text" aria-label={`${item.name} kaydını sil`} onClick={() => { setDeleting(item); setNotice(''); }}>Sil</button>

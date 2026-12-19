@@ -1,6 +1,7 @@
 // Tek oturumun katılımcılarını yönetir. sessionId adresten gelir: #sessions/7 → App.jsx → bu sayfa.
 import { useCallback, useState } from 'react';
 import { dateLabel } from '../api.js';
+import { getLessonTypes } from '../services/catalog.service.js';
 import { getMembers } from '../services/member.service.js';
 import { addSessionMember, getSessionById, getSessionMembers, removeSessionMember } from '../services/session.service.js';
 import useResource from '../hooks/useResource.js';
@@ -14,6 +15,8 @@ export default function SessionDetailPage({ sessionId }) {
   const session = useResource(loadSession);
   const list = useResource(loadList);
   const members = useResource(getMembers);
+  const lessons = useResource(getLessonTypes);
+  const prerequisite = lessons.data?.find((lesson) => lesson.id === session.data?.lessonTypeId)?.prerequisite;
   const [removing, setRemoving] = useState(null);
   const [notice, setNotice] = useState('');
 
@@ -27,7 +30,7 @@ export default function SessionDetailPage({ sessionId }) {
           <section className="panel session-summary">
             <div><span>Ders</span><strong>{data.lesson}</strong></div>
             <div><span>Zaman</span><strong>{dateLabel(data.date)} · {data.time}</strong></div>
-            <div><span>Salon</span><strong>{data.room}</strong></div>
+            <div><span>Sınıf</span><strong>{data.room}</strong></div>
             <div><span>Eğitmen</span><strong>{data.trainer}</strong></div>
           </section>
         )}
@@ -43,6 +46,7 @@ export default function SessionDetailPage({ sessionId }) {
               <section className="panel form-panel">
                 <h2>Üye ekle</h2>
                 <p className="muted">{isFull ? 'Kontenjan dolu. Yeni üye bekleme listesine eklenir; yer açılınca sırayla kesin kayda geçer.' : `${data.capacity - registered} boş yer var.`}</p>
+                {prerequisite && <p className="rule-note"><strong>Önce {prerequisite}.</strong> Bu derse, {prerequisite} dersini daha önce almış üyeler katılabilir.</p>}
                 <Resource resource={members} empty="Önce Üyeler ekranından üye ekleyin.">
                   {(all) => {
                     const available = all.filter((member) => !data.members.some((x) => x.memberId === member.id));

@@ -1,4 +1,4 @@
-// Salon ve ders türü isteklerinin adreslerini ve gönderilen veriyi tanımlar.
+// Sınıf ve ders türü isteklerinin adreslerini ve gönderilen veriyi tanımlar.
 import { request } from '../api.js';
 
 export function getRooms(options) {
@@ -17,16 +17,19 @@ export function deleteRoom(id) {
   return request(`/api/rooms/deleteRoom/${id}`, { method: 'DELETE' });
 }
 
+// Ön koşul seçilmediyse API'ye boş metin değil null gönderilir.
+const toLessonTypeBody = ({ name, prerequisiteId }) => ({ name: name.trim(), prerequisiteId: prerequisiteId ? Number(prerequisiteId) : null });
+
 export function getLessonTypes(options) {
   return request('/api/lesson-types/getLessonTypes', options);
 }
 
-export function createLessonType({ name }) {
-  return request('/api/lesson-types/createLessonType', { method: 'POST', body: { name: name.trim() } });
+export function createLessonType(values) {
+  return request('/api/lesson-types/createLessonType', { method: 'POST', body: toLessonTypeBody(values) });
 }
 
-export function updateLessonType(id, { name }) {
-  return request(`/api/lesson-types/updateLessonType/${id}`, { method: 'PUT', body: { name: name.trim() } });
+export function updateLessonType(id, values) {
+  return request(`/api/lesson-types/updateLessonType/${id}`, { method: 'PUT', body: toLessonTypeBody(values) });
 }
 
 export function deleteLessonType(id) {

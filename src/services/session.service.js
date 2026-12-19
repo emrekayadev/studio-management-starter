@@ -6,7 +6,7 @@ export function getTodaySessions(options) {
 }
 
 export function getSessions({ date, roomId, startDate, endDate } = {}, options) {
-  // Tarih veya salon seçilmişse adrese filtre olarak eklenir.
+  // Tarih veya sınıf seçilmişse adrese filtre olarak eklenir.
   const query = new URLSearchParams();
   if (date) query.set('date', date);
   if (roomId) query.set('roomId', roomId);

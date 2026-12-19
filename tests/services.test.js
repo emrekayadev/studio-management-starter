@@ -42,11 +42,11 @@ const cases = [
   ['unpaid member period due update', () => updateMemberDue(1, '2026-12', { amount: '1200.5', isPaid: false }), '/api/members/updateMemberDue/1/2026-12', 'PUT', { amount: 1200.5, isPaid: false }],
   ['member delete', () => deleteMember(7), '/api/members/deleteMember/7', 'DELETE'],
   ['member sessions', () => getMemberSessions(7), '/api/members/getMemberSessions/7'],
-  ['room create trims the name', () => createRoom({ name: ' Ring C ' }), '/api/rooms/createRoom', 'POST', { name: 'Ring C' }],
-  ['room update', () => updateRoom(2, { name: 'Ring B' }), '/api/rooms/updateRoom/2', 'PUT', { name: 'Ring B' }],
+  ['room create trims the name', () => createRoom({ name: ' Lale ' }), '/api/rooms/createRoom', 'POST', { name: 'Lale' }],
+  ['room update', () => updateRoom(2, { name: 'Lale' }), '/api/rooms/updateRoom/2', 'PUT', { name: 'Lale' }],
   ['room delete', () => deleteRoom(2), '/api/rooms/deleteRoom/2', 'DELETE'],
-  ['lesson type create', () => createLessonType({ name: 'Boks' }), '/api/lesson-types/createLessonType', 'POST', { name: 'Boks' }],
-  ['lesson type update', () => updateLessonType(3, { name: 'Boks' }), '/api/lesson-types/updateLessonType/3', 'PUT', { name: 'Boks' }],
+  ['lesson type create', () => createLessonType({ name: 'WhatsApp', prerequisiteId: '1' }), '/api/lesson-types/createLessonType', 'POST', { name: 'WhatsApp', prerequisiteId: 1 }],
+  ['lesson type update', () => updateLessonType(3, { name: 'Temel', prerequisiteId: '' }), '/api/lesson-types/updateLessonType/3', 'PUT', { name: 'Temel', prerequisiteId: null }],
   ['lesson type delete', () => deleteLessonType(3), '/api/lesson-types/deleteLessonType/3', 'DELETE'],
   ['trainer create', () => createTrainer({ name: 'Ece', hourlyFee: '600' }), '/api/trainers/createTrainer', 'POST', { name: 'Ece', hourlyFee: 600 }],
   ['trainer update', () => updateTrainer(1, { name: 'Ece', hourlyFee: '650.5' }), '/api/trainers/updateTrainer/1', 'PUT', { name: 'Ece', hourlyFee: 650.5 }],
@@ -113,8 +113,8 @@ test('a successful delete (204) has no JSON body', async ({ mock }) => {
 });
 
 test('a blocked delete (409) keeps the reason from the API', async ({ mock }) => {
-  mock.method(globalThis, 'fetch', async () => Response.json({ detail: 'Bu salona bağlı 1 oturum var.' }, { status: 409 }));
-  await assert.rejects(deleteRoom(1), (error) => error.status === 409 && error.message === 'Bu salona bağlı 1 oturum var.');
+  mock.method(globalThis, 'fetch', async () => Response.json({ detail: 'Bu sınıfa bağlı 1 oturum var.' }, { status: 409 }));
+  await assert.rejects(deleteRoom(1), (error) => error.status === 409 && error.message === 'Bu sınıfa bağlı 1 oturum var.');
 });
 
 test('weeks start on Monday and cross month boundaries', () => {
