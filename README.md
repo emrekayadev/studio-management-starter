@@ -59,6 +59,7 @@ Parametre `src/App.jsx` içinde adresten okunur ve sayfaya prop olarak verilir.
 
 **Eklediklerim**
 - Ders ön koşulu: ders türünde seçilir, katılımcı ekranında açıklanır, uymayan kayıtta API'nin nedeni gösterilir.
+- Canlı sitede parola ekranı (`PanelLock`): API 401 döndürünce açılır, parola yalnızca o sekmede tutulur.
 - Büyük yazı düğmesi: bütün paneli büyütür ve tercihi hatırlar (`TextSizeButton`).
 - Üye, oturum, sınıf, eğitmen, ders türü ve aidat silme; ortak `ConfirmDialog`.
 - Oturum katılımcıları sayfası: üye kaydetme, yanlış kaydı kaldırma, kontenjan ve bekleme listesi.

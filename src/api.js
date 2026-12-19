@@ -1,6 +1,9 @@
 // Servislerin ortak istek adresini, JSON yanıtını ve hata mesajlarını yönetir.
 export const API_URL = (import.meta.env?.VITE_API_URL || 'http://localhost:5050').replace(/\/+$/, '');
 
+// Ücretsiz sunucu kullanılmadığında uyur; ilk istekte uyanması bir dakikayı bulabilir.
+const TIMEOUT = 90000;
+
 export class ApiError extends Error {
   constructor(message, status = 0, details = []) {
     super(message);
@@ -9,14 +12,27 @@ export class ApiError extends Error {
   }
 }
 
+// Canlı sitedeki panel parolası yalnızca bu sekmede saklanır; sekme kapanınca silinir.
+const KEY = 'panel-parolasi';
+let panelKey = '';
+try { panelKey = sessionStorage.getItem(KEY) || ''; } catch { /* depolama kapalıysa bellekte tutulur */ }
+export function setPanelKey(value) {
+  panelKey = value;
+  try { sessionStorage.setItem(KEY, value); } catch { /* yalnızca bellekte */ }
+}
+
 export async function request(path, { method = 'GET', body, signal } = {}) {
   let response;
   try {
     // API'nin ana adresini servisten gelen yolla birleştirip isteği göndeririz.
     response = await fetch(`${API_URL}${path}`, {
       method,
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
-      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]) : AbortSignal.timeout(TIMEOUT),
+      headers: {
+        Accept: 'application/json',
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(panelKey ? { 'X-Panel-Key': encodeURIComponent(panelKey) } : {}),
+      },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch (error) {
@@ -25,6 +41,8 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
       ? 'API’ye ulaşılamadı. API kapalı olabilir; bağlantıyı ve CORS ayarını kontrol edin.'
       : 'API yanıtı alınamadı. İşlem kaydedilmiş olabilir; yeniden göndermeden önce listeyi yenileyerek kontrol edin.');
   }
+  // Parola eksik veya yanlışsa PanelLock bileşeni giriş ekranını açar.
+  if (response.status === 401) globalThis.dispatchEvent?.(new Event('panel-locked'));
   // Başarılı silme işlemleri 204 döndürür; bu yanıtta okunacak JSON yoktur.
   if (response.status === 204) return null;
   // API'nin JSON yanıtını JavaScript'te kullanabileceğimiz veriye dönüştürürüz.

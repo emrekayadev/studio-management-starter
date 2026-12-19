@@ -122,3 +122,21 @@ test('weeks start on Monday and cross month boundaries', () => {
   assert.equal(weekStart('2026-12-14'), '2026-12-14');
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 });
+
+test('a 401 announces that the panel is locked and the key is sent with later requests', async ({ mock }) => {
+  const { setPanelKey } = await import('../src/api.js');
+  let announced = false;
+  globalThis.addEventListener ??= () => {};
+  const original = globalThis.dispatchEvent;
+  globalThis.dispatchEvent = (event) => { announced = event.type === 'panel-locked'; return true; };
+  mock.method(globalThis, 'fetch', async () => Response.json({ detail: 'Panel parolası eksik veya yanlış.' }, { status: 401 }));
+  await assert.rejects(getRooms(), { status: 401 });
+  assert.equal(announced, true);
+  let headers;
+  mock.method(globalThis, 'fetch', async (_, options) => { headers = options.headers; return Response.json([]); });
+  setPanelKey('şifre 123');
+  await getRooms();
+  assert.equal(decodeURIComponent(headers['X-Panel-Key']), 'şifre 123');
+  setPanelKey('');
+  globalThis.dispatchEvent = original;
+});
