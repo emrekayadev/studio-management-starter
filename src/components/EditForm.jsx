@@ -11,6 +11,8 @@ function reasonFor(input) {
   if (validity.rangeUnderflow) return `En az ${input.min} olmalıdır.`;
   if (validity.rangeOverflow) return `En fazla ${input.max} olabilir.`;
   if (validity.stepMismatch) return input.step === '1' ? 'Tam sayı girin.' : 'En fazla iki ondalık basamak kullanın.';
+  if (validity.patternMismatch) return input.title;
+  if (input.type === 'password' && input.minLength > 0 && input.value.length < input.minLength) return `En az ${input.minLength} karakter olmalıdır.`;
   if (input.type === 'text') {
     const length = input.value.trim().length;
     if (length === 0) return 'Yalnızca boşluk girilemez.';
@@ -63,7 +65,7 @@ function Field({ field, value, error, onChange }) {
   );
 }
 
-export default function EditForm({ initial, fields, onSave, label = 'Değişiklikleri kaydet', onCancel }) {
+export default function EditForm({ initial, fields, onSave, label = 'Değişiklikleri kaydet', busyLabel = 'Kaydediliyor…', onCancel }) {
   const [values, setValues] = useState(initial);
   const [invalid, setInvalid] = useState({});
   const [error, setError] = useState(null);
@@ -112,7 +114,7 @@ export default function EditForm({ initial, fields, onSave, label = 'Değişikli
         </div>
         <ErrorMessage error={error} />
         <div className="form-actions">
-          <button className="button primary" type="submit">{busy ? 'Kaydediliyor…' : label}</button>
+          <button className="button primary" type="submit">{busy ? busyLabel : label}</button>
           {onCancel && <button className="button secondary" type="button" onClick={onCancel}>Vazgeç</button>}
         </div>
       </fieldset>
@@ -121,4 +123,6 @@ export default function EditForm({ initial, fields, onSave, label = 'Değişikli
 }
 
 export const nameField = (label = 'Üye adı') => ({ name: 'name', label, required: true, minLength: 2, maxLength: 100, autoComplete: 'off' });
+export const usernameField = { name: 'username', label: 'Kullanıcı adı', required: true, maxLength: 30, pattern: '[a-zA-Z0-9._\\-]{3,30}', title: '3-30 karakter; Türkçe harf ve boşluk olmadan yazın.', autoComplete: 'off', autoCapitalize: 'none', help: 'Örnek: ayse.demir' };
+export const passwordField = (name, label, autoComplete) => ({ name, label, type: 'password', required: true, minLength: 8, maxLength: 100, autoComplete, help: 'En az 8 karakter' });
 export const amountField = (name, label) => ({ name, label, type: 'number', min: 0, max: 1000000, step: '0.01', required: true, inputMode: 'decimal', help: 'Türk lirası · En fazla iki ondalık basamak' });

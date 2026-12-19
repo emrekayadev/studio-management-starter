@@ -12,13 +12,16 @@ export class ApiError extends Error {
   }
 }
 
-// Canlı sitedeki panel parolası yalnızca bu sekmede saklanır; sekme kapanınca silinir.
-const KEY = 'panel-parolasi';
-let panelKey = '';
-try { panelKey = sessionStorage.getItem(KEY) || ''; } catch { /* depolama kapalıysa bellekte tutulur */ }
-export function setPanelKey(value) {
-  panelKey = value;
-  try { sessionStorage.setItem(KEY, value); } catch { /* yalnızca bellekte */ }
+// Giriş anahtarı (token) yalnızca bu sekmede saklanır; sekme kapanınca silinir.
+const KEY = 'torun-akademi-token';
+let token = '';
+try { token = sessionStorage.getItem(KEY) || ''; } catch { /* depolama kapalıysa bellekte tutulur */ }
+export function setToken(value) {
+  token = value;
+  try {
+    if (value) sessionStorage.setItem(KEY, value);
+    else sessionStorage.removeItem(KEY);
+  } catch { /* yalnızca bellekte */ }
 }
 
 export async function request(path, { method = 'GET', body, signal } = {}) {
@@ -31,7 +34,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
       headers: {
         Accept: 'application/json',
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...(panelKey ? { 'X-Panel-Key': encodeURIComponent(panelKey) } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
@@ -41,8 +44,8 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
       ? 'API’ye ulaşılamadı. API kapalı olabilir; bağlantıyı ve CORS ayarını kontrol edin.'
       : 'API yanıtı alınamadı. İşlem kaydedilmiş olabilir; yeniden göndermeden önce listeyi yenileyerek kontrol edin.');
   }
-  // Parola eksik veya yanlışsa PanelLock bileşeni giriş ekranını açar.
-  if (response.status === 401) globalThis.dispatchEvent?.(new Event('panel-locked'));
+  // Girişliyken gelen 401, sürenin dolduğunu gösterir; AuthProvider giriş ekranını açar.
+  if (response.status === 401 && token) globalThis.dispatchEvent?.(new Event('login-expired'));
   // Başarılı silme işlemleri 204 döndürür; bu yanıtta okunacak JSON yoktur.
   if (response.status === 204) return null;
   // API'nin JSON yanıtını JavaScript'te kullanabileceğimiz veriye dönüştürürüz.

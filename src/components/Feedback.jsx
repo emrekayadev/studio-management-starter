@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 export function ErrorMessage({ error, retry }) {
   if (!error) return null;
-  return <div className="feedback error" role="alert"><strong>{error.status === 400 ? 'Form bilgilerini kontrol edin' : error.status === 409 ? 'Bu işlem yapılamadı' : error.status === 401 ? 'Parola kabul edilmedi' : error.status ? `İstek tamamlanamadı (${error.status})` : 'Bağlantı sorunu'}</strong><p>{error.message}</p>{error.details?.length > 0 && <ul>{error.details.map((text, i) => <li key={i}>{text}</li>)}</ul>}{retry && <button className="button secondary" onClick={retry}>Tekrar dene</button>}</div>;
+  return <div className="feedback error" role="alert"><strong>{error.status === 400 ? 'Form bilgilerini kontrol edin' : error.status === 409 ? 'Bu işlem yapılamadı' : error.status === 401 ? 'Giriş yapılamadı' : error.status === 403 ? 'Yetkiniz yok' : error.status ? `İstek tamamlanamadı (${error.status})` : 'Bağlantı sorunu'}</strong><p>{error.message}</p>{error.details?.length > 0 && <ul>{error.details.map((text, i) => <li key={i}>{text}</li>)}</ul>}{retry && <button className="button secondary" onClick={retry}>Tekrar dene</button>}</div>;
 }
 // Yanıt gecikirse nedenini açıklar; kullanıcı sitenin bozulduğunu sanmaz.
 function Loading() {

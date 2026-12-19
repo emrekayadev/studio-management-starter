@@ -8,6 +8,9 @@ import { createLessonType, createRoom, deleteLessonType, deleteRoom, getLessonTy
 import { addSessionMember, createSession, deleteSession, getSessionById, getSessionMembers, getSessions, getTodaySessions, removeSessionMember, updateSession } from '../src/services/session.service.js';
 import { createTrainer, deleteTrainer, getTrainers, updateTrainer, updateTrainerFee } from '../src/services/trainer.service.js';
 import { createDue, deleteDue, getDues, updateDueStatus } from '../src/services/due.service.js';
+import { changePassword, getSetupStatus, login, logout, setup } from '../src/services/auth.service.js';
+import { getProgram } from '../src/services/public.service.js';
+import { createStaff, deleteStaff, getStaff, resetStaffPassword, updateStaff } from '../src/services/staff.service.js';
 import { getRevenueReport } from '../src/services/report.service.js';
 import { addDays, weekStart } from '../src/api.js';
 import {
@@ -61,6 +64,17 @@ const cases = [
   ['due status', () => updateDueStatus(2, '2026-12', true), '/api/dues/updateDueStatus/2/2026-12', 'PUT', { isPaid: true }],
   ['due delete', () => deleteDue(2, '2026-12'), '/api/dues/deleteDue/2/2026-12', 'DELETE'],
   ['revenue report', () => getRevenueReport({ range: 'week', date: '2026-12-19' }), '/api/reports/getRevenueReport?range=week&date=2026-12-19'],
+  ['public program', () => getProgram(), '/api/public/getProgram'],
+  ['setup status', () => getSetupStatus(), '/api/auth/getSetupStatus'],
+  ['login', () => login({ username: ' ece ', password: ' a b ' }), '/api/auth/login', 'POST', { username: 'ece', password: ' a b ' }],
+  ['setup', () => setup({ name: ' Ece ', username: 'ece', password: 'uzun-sifre' }), '/api/auth/setup', 'POST', { code: null, name: 'Ece', username: 'ece', password: 'uzun-sifre' }],
+  ['logout', () => logout(), '/api/auth/logout', 'POST'],
+  ['password change', () => changePassword({ currentPassword: 'eski', newPassword: 'yeni-sifre' }), '/api/auth/changePassword', 'PUT', { currentPassword: 'eski', newPassword: 'yeni-sifre' }],
+  ['staff', () => getStaff(), '/api/staff/getStaff'],
+  ['staff create', () => createStaff({ name: 'Ece', username: 'ece', role: 'personel', password: 'uzun-sifre' }), '/api/staff/createStaff', 'POST', { name: 'Ece', username: 'ece', role: 'personel', isActive: true, password: 'uzun-sifre' }],
+  ['staff update', () => updateStaff(2, { id: 2, name: 'Ece', username: 'ece', role: 'personel', isActive: false }), '/api/staff/updateStaff/2', 'PUT', { name: 'Ece', username: 'ece', role: 'personel', isActive: false }],
+  ['staff password reset', () => resetStaffPassword(2, 'yeni-sifre'), '/api/staff/resetStaffPassword/2', 'PUT', { newPassword: 'yeni-sifre' }],
+  ['staff delete', () => deleteStaff(2), '/api/staff/deleteStaff/2', 'DELETE'],
 ];
 
 for (const [name, call, path, method = 'GET', body] of cases) {
@@ -123,20 +137,21 @@ test('weeks start on Monday and cross month boundaries', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 });
 
-test('a 401 announces that the panel is locked and the key is sent with later requests', async ({ mock }) => {
-  const { setPanelKey } = await import('../src/api.js');
-  let announced = false;
-  globalThis.addEventListener ??= () => {};
+test('the token is sent with requests and a 401 announces that the login expired', async ({ mock }) => {
+  const { setToken } = await import('../src/api.js');
+  const events = [];
   const original = globalThis.dispatchEvent;
-  globalThis.dispatchEvent = (event) => { announced = event.type === 'panel-locked'; return true; };
-  mock.method(globalThis, 'fetch', async () => Response.json({ detail: 'Panel parolası eksik veya yanlış.' }, { status: 401 }));
-  await assert.rejects(getRooms(), { status: 401 });
-  assert.equal(announced, true);
+  globalThis.dispatchEvent = (event) => { events.push(event.type); return true; };
+  const reply = (body, status) => mock.method(globalThis, 'fetch', async (_, options) => { headers = options.headers; return Response.json(body, { status }); });
   let headers;
-  mock.method(globalThis, 'fetch', async (_, options) => { headers = options.headers; return Response.json([]); });
-  setPanelKey('şifre 123');
-  await getRooms();
-  assert.equal(decodeURIComponent(headers['X-Panel-Key']), 'şifre 123');
-  setPanelKey('');
+  reply({ detail: 'Kullanıcı adı veya şifre yanlış.' }, 401);
+  await assert.rejects(login({ username: 'ece', password: 'yanlis' }), { status: 401 });
+  assert.equal(headers.Authorization, undefined);
+  assert.deepEqual(events, []); // yanlış şifre, süresi dolmuş giriş değildir
+  setToken('abc');
+  await assert.rejects(getRooms(), { status: 401 });
+  assert.equal(headers.Authorization, 'Bearer abc');
+  assert.deepEqual(events, ['login-expired']);
+  setToken('');
   globalThis.dispatchEvent = original;
 });

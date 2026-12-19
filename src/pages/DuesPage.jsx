@@ -1,6 +1,7 @@
 // Bütün üyelerin aidatlarını listeler; ekleme, ödendi/bekliyor ve silme işlemlerini yönetir.
 import { useCallback, useState } from 'react';
 import { dateLabel, money, periodLabel, studioDate } from '../api.js';
+import { useAuth } from '../auth.jsx';
 import { createDue, deleteDue, getDues, updateDueStatus } from '../services/due.service.js';
 import { getMembers } from '../services/member.service.js';
 import useResource from '../hooks/useResource.js';
@@ -10,6 +11,7 @@ import EditForm, { amountField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
 
 export default function DuesPage() {
+  const { isManager } = useAuth();
   const currentPeriod = studioDate().slice(0, 7);
   const [period, setPeriod] = useState(currentPeriod);
   const [isPaid, setIsPaid] = useState('');
@@ -100,7 +102,7 @@ export default function DuesPage() {
                       <td className="actions-cell">
                         <div className="row-actions">
                           <button className="text-button" disabled={savingKey === keyOf(due)} onClick={() => toggle(due)}>{due.isPaid ? 'Bekliyor yap' : 'Ödendi yap'}</button>
-                          <button className="text-button danger-text" aria-label={`${due.member} ${periodLabel(due.period)} aidatını sil`} onClick={() => { setDeleting(due); setNotice(''); }}>Sil</button>
+                          {isManager && <button className="text-button danger-text" aria-label={`${due.member} ${periodLabel(due.period)} aidatını sil`} onClick={() => { setDeleting(due); setNotice(''); }}>Sil</button>}
                         </div>
                       </td>
                     </tr>

@@ -64,10 +64,69 @@ main:focus-visible { outline: none; }
 main { flex: 1; width: 100%; max-width: 1320px; min-width: 0; margin: 0 auto; padding: 34px 36px 48px; }
 .app-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 18px 36px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
 
-/* Canlı sitedeki parola ekranı */
-main.lock { display: grid; place-items: center; min-height: 100vh; }
-.lock form { display: grid; gap: 16px; width: min(420px, 100%); padding: 30px; }
-.lock .feedback { margin: 0; }
+/* Giriş yapan kişi */
+.sidebar-bottom { flex-direction: column; align-items: stretch; }
+.user-chip { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; }
+.user-chip:hover, .user-chip[aria-current] { background: var(--raised); }
+.user-chip strong { display: block; color: var(--text); font-size: 0.92rem; overflow-wrap: anywhere; }
+.avatar { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--yellow); color: var(--text); font-weight: 700; }
+.brand-caption.inline { display: inline; font-size: inherit; }
+.form-panel.narrow { max-width: 560px; }
+.narrow .form-grid, .login .form-grid { grid-template-columns: 1fr; }
+
+/* Giriş ekranı */
+main.login { display: grid; place-items: center; min-height: 100vh; max-width: none; padding: 24px 16px; background: var(--yellow); }
+.login-card { width: min(460px, 100%); padding: 32px; border-radius: 24px; background: var(--surface); }
+.login-card .brand { padding: 0; margin-bottom: 26px; }
+.login-card h1 { font-size: 1.8rem; margin-bottom: 6px; }
+.login-card .form-actions .button { width: 100%; }
+.login-card > .text-button { margin-top: 14px; }
+
+/* Herkese açık tanıtım sayfası */
+.landing { min-height: 100vh; background: var(--surface); }
+.landing-bar, .landing-hero, .landing-section > *, .landing-footer { width: min(1180px, 100% - 48px); margin-inline: auto; }
+.landing-bar { display: flex; align-items: center; gap: 28px; min-height: 84px; }
+.landing-bar .brand { padding: 0; }
+.landing-bar nav { display: flex; gap: 22px; margin-left: auto; font-weight: 650; }
+.landing-bar nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.landing-bar nav a:hover { color: var(--blue); }
+.landing-actions { display: flex; gap: 10px; }
+.landing main { max-width: none; padding: 0; }
+.landing-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: center; gap: 48px; padding: 56px 56px 0; border-radius: 34px; background: var(--yellow); overflow: hidden; }
+.landing-hero > div:first-child { padding-bottom: 56px; }
+.landing-hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.7rem); line-height: 1.06; }
+.landing-hero > div > p { max-width: 48ch; margin: 20px 0 28px; font-size: 1.15rem; }
+.button.large { min-height: 54px; padding: 12px 24px; font-size: 1.05rem; }
+.button.plain { background: var(--surface); }
+.button.plain:hover { background: var(--raised); }
+.phone { align-self: end; padding: 16px 16px 28px; border: 10px solid var(--text); border-bottom: 0; border-radius: 40px 40px 0 0; background: var(--bg); }
+.phone-head { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; font-weight: 650; }
+.phone .avatar { background: var(--blue); color: #fff; }
+.bubbles p:nth-child(4) { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--blue); color: #fff; }
+.landing-section { padding-block: 84px; }
+.landing-section.tinted { background: var(--bg); }
+.landing-section:focus { outline: none; }
+.landing-section h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.landing-section .lead { max-width: 60ch; margin-block: 10px 32px; font-size: 1.12rem; color: var(--muted); }
+.landing-section .lead, .landing-section h2 { width: min(1180px, 100% - 48px); max-width: none; }
+.lesson-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.lesson-grid li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; border: 1px solid var(--border); border-radius: 20px 20px 20px 5px; background: var(--surface); }
+.lesson-grid h3 { font-size: 1.25rem; }
+.lesson-grid .badge { margin-top: auto; }
+.lesson-grid.first li { border-color: var(--blue); background: var(--raised); }
+.lesson-step { display: flex; align-items: center; gap: 10px; padding: 22px 0; font-weight: 650; color: var(--blue); }
+.schedule-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+.schedule-day { padding: 24px; border-radius: 20px; background: var(--surface); }
+.schedule-day h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 12px; font-size: 1.25rem; }
+.schedule-day h3::first-letter { text-transform: uppercase; }
+.schedule-day h3 span { font: 400 0.95rem system-ui, sans-serif; color: var(--muted); }
+.schedule-day li { display: flex; align-items: center; gap: 16px; padding: 13px 0; border-top: 1px solid var(--border); }
+.schedule-day li > span:nth-child(2) { flex: 1; color: var(--muted); font-size: 0.92rem; }
+.schedule-day li b { display: block; color: var(--text); font-size: 1rem; }
+.landing-empty { font-size: 1.05rem; }
+.landing-empty .button { margin-top: 14px; }
+.landing-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 28px; font-size: 0.9rem; color: var(--muted); }
+.landing-footer a { color: var(--blue); font-weight: 650; }
 
 /* Sayfa başlığı ve düğmeler */
 .page-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
@@ -228,6 +287,12 @@ td a:not(.text-button) { text-decoration: underline; text-underline-offset: 3px;
   .two-columns { grid-template-columns: 1fr; gap: 0; }
 }
 
+@media (max-width: 900px) {
+  .landing-hero { grid-template-columns: 1fr; gap: 0; padding: 36px 28px 0; }
+  .landing-hero > div:first-child { padding-bottom: 32px; }
+  .phone { width: min(380px, 100%); margin-inline: auto; }
+}
+
 /* Telefon: menü çekmeceye, tablolar karta dönüşür; yana kaydırma gerekmez. */
 @media (max-width: 760px) {
   .sidebar { top: 60px; visibility: hidden; transform: translateX(-100%); transition: transform 0.2s, visibility 0.2s; }
@@ -235,6 +300,18 @@ td a:not(.text-button) { text-decoration: underline; text-underline-offset: 3px;
   .workspace { margin-left: 0; }
   .toolbar { position: sticky; top: 0; z-index: 40; height: 60px; padding: 0 14px 0 8px; }
   .toolbar-root, .toolbar-divider { display: none; }
+  .landing-bar { flex-wrap: wrap; gap: 8px 16px; padding-block: 14px; }
+  .landing-bar nav { order: 3; width: 100%; margin: 0; }
+  .landing-bar, .landing-hero, .landing-section > *, .landing-section .lead, .landing-section h2, .landing-footer { width: calc(100% - 32px); }
+  .landing-bar .brand { gap: 9px; font-size: 1.12rem; }
+  .landing-bar .brand-mark { width: 40px; height: 40px; }
+  .landing-actions { margin-left: auto; }
+  .landing-actions .button { padding-inline: 12px; }
+  .landing-actions .toolbar-button { display: none; }
+  .landing-hero { padding: 30px 20px 0; border-radius: 24px; }
+  .landing-section { padding-block: 52px; }
+  .schedule-days { grid-template-columns: 1fr; }
+  .login-card { padding: 24px 20px; }
   .toolbar .menu-button { display: grid; }
   .menu-backdrop { display: block; position: fixed; inset: 60px 0 0; z-index: 25; border: 0; background: #14213d80; }
   main { padding: 22px 16px 36px; }

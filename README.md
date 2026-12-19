@@ -32,7 +32,10 @@ Yeni sürüm için `VITE_API_URL=https://torun-akademi-emrekaya-api.onrender.com
 
 | Adres | Sayfa | Parametre |
 |---|---|---|
-| `#home` | Genel Bakış | |
+| `#home` | Herkese açık tanıtım sayfası | |
+| `#login` | Personel girişi; hiç hesap yoksa ilk yönetici kurulumu | |
+| `#panel` | Genel Bakış | |
+| `#staff`, `#account` | Personel (yönetici), Hesabım | |
 | `#sessions`, `#sessions/new`, `#sessions/7` | Program, yeni oturum formu, 7 numaralı oturumun katılımcıları | oturum no |
 | `#members`, `#members/new` | Üyeler | |
 | `#registrations/5` | 5 numaralı üyenin ders türleri ve oturum kayıtları | üye no |
@@ -65,7 +68,9 @@ Parametre `src/App.jsx` içinde adresten okunur ve sayfaya prop olarak verilir.
 
 **Eklediklerim**
 - Ders ön koşulu: ders türünde seçilir, katılımcı ekranında açıklanır, uymayan kayıtta API'nin nedeni gösterilir.
-- Canlı sitede parola ekranı (`PanelLock`): API 401 döndürünce açılır, parola yalnızca o sekmede tutulur.
+- Herkese açık tanıtım sayfası: dersler ve yedi günlük program API'nin girişsiz ucundan gelir.
+- Personel girişi ve iki yetki (`auth.jsx`): yönetici her şeyi, personel günlük işleri görür. Asıl denetim API'dedir. Giriş anahtarı yalnızca o sekmede tutulur; süresi dolunca (401) giriş ekranı açılır.
+- Personel sayfası: çalışan ekleme, yetki, giriş kapatma, şifre yenileme, silme. Hesabım sayfasında şifre değiştirme.
 - Büyük yazı düğmesi: bütün paneli büyütür ve tercihi hatırlar (`TextSizeButton`).
 - Üye, oturum, sınıf, eğitmen, ders türü ve aidat silme; ortak `ConfirmDialog`.
 - Oturum katılımcıları sayfası: üye kaydetme, yanlış kaydı kaldırma, kontenjan ve bekleme listesi.
