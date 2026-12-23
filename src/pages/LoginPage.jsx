@@ -4,7 +4,7 @@ import { getSetupStatus, login, setup } from '../services/auth.service.js';
 import useResource from '../hooks/useResource.js';
 import EditForm, { nameField, passwordField, usernameField } from '../components/EditForm.jsx';
 import { Resource } from '../components/Feedback.jsx';
-import Icon from '../components/Icon.jsx';
+import Brand from '../components/Brand.jsx';
 
 export default function LoginPage() {
   const { signIn, expired } = useAuth();
@@ -18,8 +18,12 @@ export default function LoginPage() {
 
   return (
     <main className="login">
+      <aside className="login-art">
+        <Brand href="#home" />
+        <blockquote>Bugün kaç kişi telefonla torununu aradı?</blockquote>
+        <p>Torun Akademi personel paneli. Üyeleri, dersleri ve aidatları buradan yönetirsiniz.</p>
+      </aside>
       <section className="login-card">
-        <a className="brand" href="#home"><span className="brand-mark"><Icon name="chat" size={25} /></span><span>Torun <span className="brand-caption inline">Akademi</span></span></a>
         <Resource resource={status}>
           {({ needsSetup, needsCode }) => needsSetup ? (
             <>

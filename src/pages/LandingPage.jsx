@@ -3,7 +3,7 @@ import { useAuth } from '../auth.jsx';
 import { addDays, studioDate } from '../api.js';
 import { getProgram } from '../services/public.service.js';
 import useResource from '../hooks/useResource.js';
-import Icon from '../components/Icon.jsx';
+import Brand from '../components/Brand.jsx';
 import TextSizeButton from '../components/TextSizeButton.jsx';
 import { Resource } from '../components/Feedback.jsx';
 
@@ -37,7 +37,7 @@ function Lessons({ lessons }) {
       </ul>
       {later.length > 0 && (
         <>
-          <p className="lesson-step"><Icon name="check" size={22} /> Temel dersi alınca bunlar açılır</p>
+          <p className="lesson-step">Temel dersi alınca bunlar açılır</p>
           <ul className="lesson-grid">
             {later.map((lesson) => <li key={lesson.name}><h3>{lesson.name}</h3><p>{descriptions[lesson.name]}</p><span className="badge unrecorded">Önce {lesson.prerequisite}</span></li>)}
           </ul>
@@ -83,7 +83,7 @@ export default function LandingPage() {
   return (
     <div className="landing">
       <header className="landing-bar">
-        <a className="brand" href="#home"><span className="brand-mark"><Icon name="chat" size={25} /></span><span>Torun <span className="brand-caption inline">Akademi</span></span></a>
+        <Brand href="#home" />
         <nav aria-label="Sayfa bölümleri">
           <a href="#home" onClick={(event) => scrollToId(event, 'dersler')}>Dersler</a>
           <a href="#home" onClick={(event) => scrollToId(event, 'program')}>Program</a>
@@ -92,8 +92,9 @@ export default function LandingPage() {
       </header>
       <main>
         <section className="landing-hero">
+          <div className="landing-hero-inner">
           <div>
-            <h1>Telefon zor değil. Yeter ki biri sabırla göstersin.</h1>
+            <h1>Telefon zor değil.<em>Yeter ki biri sabırla göstersin.</em></h1>
             <p>Torun Akademi’de büyüklerimiz aramayı, mesajlaşmayı, e‑Devlet’i ve dolandırıcıdan korunmayı küçük sınıflarda, acele etmeden öğreniyor.</p>
             <div className="heading-actions">
               <a className="button primary large" href="#home" onClick={(event) => scrollToId(event, 'program')}>Bu haftanın dersleri</a>
@@ -101,7 +102,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="phone" aria-hidden="true">
-            <div className="phone-head"><span className="avatar">E</span> Ece · eğitmen</div>
+            <div className="phone-head"><span className="avatar">E</span> Ece, eğitmen</div>
             <div className="bubbles">
               <p>Kızım bu yeşil tuş ne işe yarıyor?</p>
               <p>O arama tuşu. Basın bakalım Hatice Teyze.</p>
@@ -109,10 +110,11 @@ export default function LandingPage() {
               <p>İşte bu kadar.</p>
             </div>
           </div>
+          </div>
         </section>
         <section id="dersler" tabIndex={-1} className="landing-section">
           <h2>Dersler</h2>
-          <p className="lead">Herkes aynı yerden başlamaz, ama kimse telefonu açmayı bilmeden e-Devlet’e geçmez.</p>
+          <p className="lead"><span>Herkes aynı yerden başlamaz, ama kimse telefonu açmayı bilmeden e-Devlet’e geçmez.</span></p>
           {/* API'ye ulaşılamazsa ziyaretçi hata yerine bilinen dersleri görür. */}
           {program.error
             ? <ul className="lesson-grid">{Object.entries(descriptions).map(([name, text]) => <li key={name}><h3>{name}</h3><p>{text}</p></li>)}</ul>
@@ -120,15 +122,17 @@ export default function LandingPage() {
         </section>
         <section id="program" tabIndex={-1} className="landing-section tinted">
           <h2>Önümüzdeki yedi gün</h2>
-          <p className="lead">Sınıflar küçük tutulur. “Dolu” yazan derste bekleme listesi vardır.</p>
+          <p className="lead"><span>Sınıflar küçük tutulur. “Dolu” yazan derste bekleme listesi vardır.</span></p>
           {program.error
             ? <div className="landing-empty"><p>Program şu anda gösterilemiyor.</p><button type="button" className="button secondary" onClick={program.reload}>Tekrar dene</button></div>
             : <Resource resource={program}>{(data) => <Schedule sessions={data.sessions} />}</Resource>}
         </section>
       </main>
       <footer className="landing-footer">
-        <span>Torun Akademi · Emre Kaya’nın İZTÜ Studio Management ders projesi. Kişiler ve program kurgusaldır.</span>
-        <a href={panelLink.href}>{panelLink.label}</a>
+        <div className="landing-footer-inner">
+          <span>Torun Akademi, Emre Kaya’nın İZTÜ Studio Management ders projesidir. Kişiler ve program kurgusaldır.</span>
+          <a href={panelLink.href}>{panelLink.label}</a>
+        </div>
       </footer>
     </div>
   );

@@ -36,6 +36,7 @@ export default function HomePage() {
           <p>Yavrum, görüntülü nasıl arıyordum?</p>
           <p>Kamera resmine bas nine.</p>
           <p>Aa, seni gördüm!</p>
+          <p>İşte bu kadar.</p>
         </div>
       </section>
       <Resource resource={summary}>
@@ -50,7 +51,7 @@ export default function HomePage() {
       <section className="panel">
         <div className="panel-heading">
           <h2>Bugünkü oturumlar</h2>
-          <a className="button secondary" href="#sessions">Tüm program <Icon name="arrow" size={16} /></a>
+          <a className="button secondary" href="#sessions">Tüm program</a>
         </div>
         <Resource resource={sessions} empty="Bugün için planlanmış ders yok. Yeni oturum ekleyebilir veya tüm programı açabilirsiniz.">
           {(data) => <ScheduleTable sessions={data} renderActions={(session) => <a className="text-button" href={`#sessions/${session.id}`}>Katılımcılar</a>} />}
@@ -60,7 +61,7 @@ export default function HomePage() {
       <section className="panel">
         <div className="panel-heading">
           <h2>Bu ayın aidatları</h2>
-          <a className="button secondary" href="#reports">Raporu aç <Icon name="arrow" size={16} /></a>
+          <a className="button secondary" href="#reports">Raporu aç</a>
         </div>
         <Resource resource={report}>
           {(data) => (
