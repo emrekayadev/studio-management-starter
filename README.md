@@ -22,12 +22,6 @@ Gereken: Node.js 22.12 veya üzeri.
 
 API başka bir adresteyse `.env.example` dosyasını `.env.local` adıyla kopyalayıp `VITE_API_URL` değerini değiştirin. Testler: `npm test`, üretim derlemesi: `npm run build`.
 
-## Canlı yayın
-
-Arayüz `gh-pages` dalından GitHub Pages'te yayınlanır: https://emrekayadev.github.io/studio-management-starter/
-
-Yeni sürüm için `VITE_API_URL=https://torun-akademi-emrekaya-api.onrender.com npm run build` çalıştırılır ve `dist` içeriği `gh-pages` dalına gönderilir.
-
 ## Sayfalar ve adres parametreleri
 
 | Adres | Sayfa | Parametre |
@@ -55,6 +49,8 @@ Parametre `src/App.jsx` içinde adresten okunur ve sayfaya prop olarak verilir.
 - `src/api.js`: ortak istek ve hata çevirisi.
 
 Örnek akış, üye silme: `MembersPage` → `ConfirmDialog` → `deleteMember(id)` (`member.service.js`) → `request()` → `DELETE /api/members/deleteMember/{id}` → başarılıysa `members.reload()` listeyi API'den yeniden alır. İstek başarısızsa pencere açık kalır ve API'nin verdiği neden gösterilir.
+
+Bütün sayfalarda yüklenirken bekleme göstergesi, hatada açıklama ve “Tekrar dene”, boş listede yönlendirme görünür (`components/Feedback.jsx`).
 
 ## Hazır gelenler ve benim eklediklerim
 
